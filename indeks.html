@@ -4,54 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Pani Regulamin v4.5</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
-.container{max-width:480px;margin:0 auto;background:#121820;min-height:100vh;padding:0 0 24px}
-h1{color:#9fd;text-align:left;font-size:1.15rem;padding:14px 16px 0;letter-spacing:.04em}
-.sub{text-align:left;color:#7d8b99;font-size:.75rem;padding:2px 16px 10px}
-.tabs{display:flex;gap:0;position:sticky;top:0;z-index:5;background:#0e141c;border-bottom:1px solid #243040}
-.tab{flex:1;padding:14px 2px;border:none;border-bottom:3px solid transparent;background:transparent;color:#8aa;border-radius:0;font-size:.72rem;font-weight:700}
-.tab.active{color:#9fd;border-bottom-color:#3ecfb2;background:#162028}
-.panel{display:none;padding:12px}.panel.active{display:block}
-.box{background:#182230;border:1px solid #2a3a4a;border-radius:8px;padding:12px;margin-bottom:10px;text-align:left}
-.points{font-size:1.8rem;color:#3ecfb2;font-weight:800}
-.row{display:flex;gap:6px;margin-bottom:10px}
-.btn{padding:10px 12px;border:1px solid #3ecfb2;background:#122028;color:#cfe;border-radius:6px;font-weight:bold}
-.btn.active{background:#3ecfb2;color:#062018}
-.main-btn{width:100%;padding:13px;background:#1c2c38;color:#d7fff6;border:1px solid #3ecfb2;border-radius:8px;font-size:.95rem;font-weight:700;margin:6px 0}
-.main-btn.green{background:#146652;color:#fff;border-color:#1f8}.main-btn.red{background:#8a243c;color:#fff;border-color:#e56}.main-btn.gray{background:#1a222c;color:#bcd;border-color:#456}
-.main-btn:disabled{opacity:.45}
-input[type=number],textarea,select{width:100%;padding:12px;font-size:16px;background:#0e1620;border:1px solid #345;color:#e8eef6;border-radius:6px;margin-bottom:8px}
-textarea{min-height:70px}
-#result{margin-top:10px;border-radius:8px;min-height:80px;background:#101820;border:1px solid #345;overflow:hidden}
-.karta .lin{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #243040;font-size:.92rem}
-.mini{padding:6px 12px;color:#89a;font-size:.75rem}
-.karta .ico{width:24px;color:#3ecfb2}
-.karta .nag{display:flex;justify-content:space-between;background:#1a2836;padding:8px 12px;color:#9fd;border-bottom:1px solid #345}
-.karta .dt{color:#89a;font-size:.75rem}
-.pktrow{display:flex;justify-content:space-between;padding:10px 12px;color:#9fd}
-.pktrow span{color:#3ecfb2;font-size:1.2rem;font-weight:800}
-.karta .lbl{flex:0 0 78px;color:#89a;font-size:.75rem}
-.karta .val{flex:1;font-weight:700;text-align:right}
-.karta .val.red{color:#f66}.karta .val.orange{color:#fa6}.karta .val.green{color:#6d6}
-.mandatory{background:#2a1218;border-color:#e56}.ok{background:#102820;border-color:#3c6}.no{background:#101820}
-.red{color:#f66;font-weight:bold}.green{color:#6d6;font-weight:bold}.orange{color:#fa6;font-weight:bold}
-.small{color:#89a;font-size:.82rem}
-h2{margin:4px 0;font-size:1rem;color:#9fd}
-.check{display:flex;gap:8px;margin:8px 0;text-align:left}
-.check input{width:20px;height:20px}
-.history{margin-top:10px;padding:8px;background:#101820;border:1px dashed #345;border-radius:6px;font-size:.8rem;max-height:180px;overflow-y:auto}
-.kara-suma{margin:8px 0;color:#f88}
-.meldunek{background:#182230;border:1px solid #2a3a4a;border-radius:8px;padding:10px;margin-bottom:8px}
-.alert{background:#3a1820;border:1px solid #e56;border-radius:6px;padding:8px;margin-bottom:8px;display:none}
-#baner{display:none}
-</style>
 </head>
 <body>
 <div class="container">
   <h1>Pani Regulamin</h1>
-  <p class="sub">Wersja 4.10.3</p>
+  <p class="sub">Wersja 4.10.5</p>
   <div class="tabs">
     <button type="button" class="tab active" id="t1">Losowanie</button>
     <button type="button" class="tab" id="t2">Kontrola</button>
@@ -181,7 +138,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
     </div>
   </div>
 
-  <div id="p-dziennik" class="panel">
+  <div id="p-dziennik" class="panel"><div id="najgorszeList" class="history" style="margin-bottom:12px"></div>
     <div class="box">
       <h2 style="color:#ff66cc">Dziennik</h2>
       <p class="small">Wszystko razem, od najnowszych.</p>
@@ -213,7 +170,7 @@ function hour(){var n=clock();return n.getHours()+n.getMinutes()/60}
 function fmt(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0}return hh+':'+(mm<10?'0':'')+mm}
 function weekNum(){var n=clock(),o=new Date(n.getFullYear(),0,1);return Math.ceil((((n-o)/86400000)+o.getDay()+1)/7)+'-'+n.getFullYear()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-var CEL=24,sezon,tryb,punkty,week,hist,last,lastAsk,askCount,askDate,passa,lastViol,dziennik,meldunki,potwierdzone,losDate,karaCount,blokada,karaToday,odrobToday,odrobPkt,odrobDone,karnyLeft,palOdm,palDate,lastPal,kombNext,kombAsk,kombAskDate,lastKombAsk;
+var CEL=24,sezon,tryb,punkty,week,hist,last,najgorsze,lastAsk,askCount,askDate,passa,lastViol,dziennik,meldunki,potwierdzone,losDate,karaCount,blokada,karaToday,odrobToday,odrobPkt,odrobDone,karnyLeft,palOdm,palDate,lastPal,kombNext,kombAsk,kombAskDate,lastKombAsk;
 var BUTY_BAL=['baletki czarne','baletki lososiowe','baletki biale','baleriny klasyczne','baleriny z paskiem CROSS','baleriny klasyczne CROSS','baleriny zapinane BONPRIX','baleriny klasyczne z zapięciem wokół kostki'];
 var BUTY_LUZ=['wywrotki','tenisowki'];
 function losujButy(temp,twarda){
@@ -247,20 +204,6 @@ function pobierzSerwer(){
     });
 }
 
-function showReminder(){
-  var el = document.getElementById('reminder');
-  var cnt = document.getElementById('remCount');
-  if(!el) return;
-  var sec = 5 + Math.floor(Math.random()*6); // 5-10
-  cnt.textContent = sec;
-  var t = setInterval(function(){
-    sec--;
-    if(cnt) cnt.textContent = sec;
-    if(sec <= 0){
-      clearInterval(t);
-      el.style.display = 'none';
-      if($('btnLosuj')) $('btnLosuj').disabled = false;
-    }
   }, 1000);
 }
 
@@ -273,7 +216,7 @@ function go(name){
     var p=$('p-'+n[i]); if(p)p.className='panel'+(n[i]===name?' active':'');
     var t=$('t'+(i+1)); if(t)t.className='tab'+(n[i]===name?' active':'');
   }
-  if(name==='dziennik'){showDziennik();showHist();if($('pktBox'))$('pktBox').style.display='block'}
+  if(name==='dziennik'){pokazNajgorsze();{showDziennik();showHist();if($('pktBox'))$('pktBox').style.display='block'}
   if(name==='kontrola'){showMeldunki();updateDayGuards();}
   if(name==='kary'){updateSumaKar();showKaraHist();}
   if(name==='odrabianie'||name==='losowanie'){updateOdrob();if(name==='losowanie'){pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());updateDayGuards();updateAskInfo()}}
@@ -566,7 +509,7 @@ function dzienWyjazdowy(){
   pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updatePkt();
   alert('Dzien wyjazdowy. '+(po?'-7 (po losowaniu)':'-5')+'. Nastepne losowanie: kombinezon obowiazkowy.');
 }
-function losuj(){
+function losuj(){losujZakazOdrob();
   if(hour()>=17){alert('Po 17:00 nie wolno');return}
   if(losDate===todayStr()){alert('Dzis juz bylo losowanie. Raz i dosc.');return}
   
@@ -643,7 +586,7 @@ function checkStale(){
 }
 
 
-function zakonczDzien(){
+function zakonczDzien(){checkPytaniaNaKoniec();zapiszNajgorsze();
   var h=hour();
   if(h<17){alert('Zakoncz dzien od 17:00');return}
   if(h>=18){alert('Po 18:00 za pozno');return}
@@ -866,7 +809,7 @@ function zapiszTrack(){
   addHist('Sledzenie','OK');alert('Zapisano');
   $('c1').checked=$('c2').checked=$('c3').checked=$('c4').checked=false;
 }
-function zaliczOdrob(){
+function zaliczOdrob(){if(load('r_zakazOdrob')===todayStr()){alert('Zakaz odrabiania dzis');return;}
   updateOdrob();
   if(hour()<15){addPkt(-3,'Odrabianie przed 15:00');alert('Odrabianie przed 15:00 = -3');return}
   if(karaToday===todayStr()){alert('Dzien kary — brak odrabiania');return}
@@ -889,6 +832,40 @@ function zaliczOdrob(){
   save('r_odP',String(odrobPkt));saveJSON('r_odK',odrobDone);save('r_odD',todayStr());
   addPkt(suma,'Odrabianie: '+opis.join('; '));
   for(var j=0;j<list.length;j++)list[j].checked=false;updateOdrob();
+}
+
+function checkPytaniaNaKoniec(){
+  if(load('r_pytaniaChecked')===todayStr())return;
+  var ac = parseInt(load('r_askc','0'),10)||0;
+  if(ac===0){addPkt(1,'Caly dzien bez pytania');addHist('BONUS','Brak pytań +1');}
+  else if(ac>2){addPkt(-1,'Za duzo pytan');addHist('KARA','>2 pytania -1');}
+  save('r_pytaniaChecked',todayStr());
+}
+function losujZakazOdrob(){
+  if(punkty>15 && Math.random()<0.25 && load('r_zakazOdrob')!==todayStr()){
+    save('r_zakazOdrob',todayStr());
+    addHist('ZAKAZ','Odrabianie zablokowane na reszte dnia');
+    alert('Zakaz odrabiania na reszte dnia (punkty >15)');
+  }
+}
+function zapiszNajgorsze(){
+  if(!last)return;
+  var n = loadJSON('r_najgorsze',[]);
+  var entry = {d:todayStr(),p:punkty,s:(last.gorna||'')+' / '+(last.det||last.spod||'')+' / '+(last.buty||'')};
+  n.push(entry);
+  n.sort(function(a,b){return a.p-b.p});
+  n = n.slice(0,10);
+  saveJSON('r_najgorsze',n);
+}
+function pokazNajgorsze(){
+  var el = document.getElementById('najgorszeList');
+  if(!el)return;
+  var n = loadJSON('r_najgorsze',[]);
+  var h = '<strong>Najgorsze dni</strong><br>';
+  for(var i=0;i<n.length;i++){
+    h += n[i].d+' • '+n[i].p.toFixed(1)+' pkt • '+n[i].s+'<br>';
+  }
+  el.innerHTML = h || 'brak';
 }
 function zaliczOdrobWlasne(){
   updateOdrob();
@@ -1062,30 +1039,10 @@ function init(){
     checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    showReminder();
-    bootMsg('<span class="green">Gotowe v4.10.3</span>');
+    bootMsg('<span class="green">Gotowe v4.10.5</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 
-<style>
-@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0.15} }
-@keyframes flash { 0%,100%{background:#0a0a12} 50%{background:#ff0044} }
-#reminder { animation: flash 0.8s infinite; }
-#reminder p { animation: blink 0.6s infinite; font-weight:900; text-transform:uppercase; letter-spacing:1px; }
-#reminder .big { font-size:1.8rem; color:#ff0; text-shadow:0 0 12px #f00; }
-#reminder .mid { font-size:1.4rem; color:#fff; }
-</style>
-<div id="reminder" style="position:fixed;inset:0;color:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
-  <div style="max-width:520px">
-    <p class="big">PAMIĘTAJ OBOWIĄZUJE DENIAL DECEMBER</p>
-    <p class="mid">SUKA MA SŁUCHAĆ I WYKONYWAĆ</p>
-    <p class="mid">PROGRAM JEST OSTATECZNYM WYZNACZNIKIEM POSTĘPOWANIA</p>
-    <p style="margin-top:24px;font-size:1rem;opacity:0.9" id="remCount">5</p>
-  </div>
-</div>
-
-</body>
-</html>
