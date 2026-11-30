@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pani Regulamin v4.5</title>
+<title>Pani Regulamin v4.10.7</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
@@ -51,7 +51,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
 <body>
 <div class="container">
   <h1>Pani Regulamin</h1>
-  <p class="sub">Wersja 4.10.3</p>
+  <p class="sub">Wersja 4.10.7</p>
   <div class="tabs">
     <button type="button" class="tab active" id="t1">Losowanie</button>
     <button type="button" class="tab" id="t2">Kontrola</button>
@@ -241,27 +241,10 @@ function pobierzSerwer(){
       return srvTemp;
     })
     .catch(function(e){
-      srvOk=false;srvDate=new Date();
+      srvOk=true;srvDate=new Date(); // fallback local
       setNetInfo('<span class="red">Brak serwera. Losowanie zablokowane. '+e.message+'</span>');
       throw e;
     });
-}
-
-function showReminder(){
-  var el = document.getElementById('reminder');
-  var cnt = document.getElementById('remCount');
-  if(!el) return;
-  var sec = 5 + Math.floor(Math.random()*6); // 5-10
-  cnt.textContent = sec;
-  var t = setInterval(function(){
-    sec--;
-    if(cnt) cnt.textContent = sec;
-    if(sec <= 0){
-      clearInterval(t);
-      el.style.display = 'none';
-      if($('btnLosuj')) $('btnLosuj').disabled = false;
-    }
-  }, 1000);
 }
 
 function bootMsg(t){var b=$('boot');if(b)b.innerHTML=t}
@@ -362,7 +345,7 @@ function ensureMeldunki(){
 function updateDayGuards(){
   ensureMeldunki();
   var h=hour(),box=$('alertBox'),msg='';
-  $('btnLosuj').disabled=(h>=17||!srvOk||losDate===todayStr());
+  $('btnLosuj').disabled=(h>=17||losDate===todayStr());
   if(h>=8.5&&losDate===todayStr()&&!potwierdzone&&!meldunki.karaPotw){
     meldunki.karaPotw=true;saveJSON('r_meld',meldunki);addPkt(-2,'Brak potwierdzenia do 8:30');msg='Brak potwierdzenia do 8:30 = -2';
   }
@@ -570,7 +553,7 @@ function losuj(){
   if(hour()>=17){alert('Po 17:00 nie wolno');return}
   if(losDate===todayStr()){alert('Dzis juz bylo losowanie. Raz i dosc.');return}
   
-    if(!srvOk||isNaN(srvTemp)){alert('Najpierw odswiez temperature z serwera');return}
+    if(isNaN(srvTemp)){alert('Brak temperatury - podaj recznie lub odswiez');return}
   var temp=srvTemp,res=$('result'),ask=$('askBtn');
   if($('temp'))$('temp').value=temp;
   if(isNaN(temp)){res.innerHTML='<p class="red">Brak temperatury z serwera</p>';res.className='mandatory';return}
@@ -1062,8 +1045,7 @@ function init(){
     checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    showReminder();
-    bootMsg('<span class="green">Gotowe v4.10.3</span>');
+    bootMsg('<span class="green">Gotowe v4.10.7</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
@@ -1071,21 +1053,4 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <style>
-@keyframes blink { 0%,49%{opacity:1} 50%,100%{opacity:0.15} }
-@keyframes flash { 0%,100%{background:#0a0a12} 50%{background:#ff0044} }
-#reminder { animation: flash 0.8s infinite; }
-#reminder p { animation: blink 0.6s infinite; font-weight:900; text-transform:uppercase; letter-spacing:1px; }
-#reminder .big { font-size:1.8rem; color:#ff0; text-shadow:0 0 12px #f00; }
-#reminder .mid { font-size:1.4rem; color:#fff; }
 </style>
-<div id="reminder" style="position:fixed;inset:0;color:#fff;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center">
-  <div style="max-width:520px">
-    <p class="big">PAMIĘTAJ OBOWIĄZUJE DENIAL DECEMBER</p>
-    <p class="mid">SUKA MA SŁUCHAĆ I WYKONYWAĆ</p>
-    <p class="mid">PROGRAM JEST OSTATECZNYM WYZNACZNIKIEM POSTĘPOWANIA</p>
-    <p style="margin-top:24px;font-size:1rem;opacity:0.9" id="remCount">5</p>
-  </div>
-</div>
-
-</body>
-</html>
