@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pani Regulamin v4.10.7</title>
+<title>Pani Regulamin v4.10.8</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
@@ -51,7 +51,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
 <body>
 <div class="container">
   <h1>Pani Regulamin</h1>
-  <p class="sub">Wersja 4.10.7</p>
+  <p class="sub">Wersja 4.10.8</p>
   <div class="tabs">
     <button type="button" class="tab active" id="t1">Losowanie</button>
     <button type="button" class="tab" id="t2">Kontrola</button>
@@ -563,8 +563,23 @@ function losuj(){
 
   var gorna=losujGorna(),spod=losujSpod(),det='',godz='-',stopki=false,komb=false,pkt=0;
   // v4.10.2: wyklucz romper + kombinezon
-  komb=(sezon==='letnia')?(Math.random()<0.15):(Math.random()<0.50);
+  // v4.10.8: zima 65%, temp <= -5 obligatoryjny kombinezon
+  var tempNow = srvTemp;
+  if(tempNow<=-5){
+    komb=true;
+  }else{
+    komb=(sezon==='letnia')?(Math.random()<0.15):(Math.random()<0.65);
+  }
   if(komb && gorna==='Romper'){gorna='Kostium gimnastyczny';addHist('KOREKTA','romper+kombinezon → kostium gimnastyczny');}
+  // v4.10.8: przy kombinezonie (nie kostium) losuj wariant body
+  var bodyWariant='';
+  if(komb && gorna!=='Kostium gimnastyczny'){
+    var rv=Math.random();
+    if(rv<0.34){ bodyWariant='body na ramiączkach'; }
+    else if(rv<0.67){ bodyWariant='body z długim rękawem'; }
+    else{ bodyWariant='bez body'; }
+    addHist('WARIANT BODY', bodyWariant);
+  }
   blokada=(gorna==='Kostium gimnastyczny'||gorna==='Romper');
   ask.disabled=blokada;
   var buty=losujButy(temp,blokada),ctrl=+(10.5+Math.random()*4).toFixed(2);
@@ -593,7 +608,7 @@ function losuj(){
     else det='40 den — '+dopisek;
     addHist('DOPISEK',dopisek+' | rajstopy '+(det||'-')+' | buty '+buty+' | do '+godz);
   }
-  last={gorna:gorna+(komb?' + kombinezon':''),spod:spod,buty:buty,det:det,godz:godz,stopki:stopki,komb:komb,zip:zip,sezon:sezon,ctrlH:ctrl,temp:temp,dopisek:dopisek,zadanie:'',rand:{r1:times.r1,r2:times.r2},opisWin:{start:times.opisStart,end:times.opisEnd},stale:+(11+Math.random()*4).toFixed(2),t:now()};
+  last={gorna:gorna+(komb?' + kombinezon':'')+(bodyWariant?(' • '+bodyWariant):''),spod:spod,buty:buty,det:det,godz:godz,stopki:stopki,komb:komb,zip:zip,sezon:sezon,ctrlH:ctrl,temp:temp,dopisek:dopisek,zadanie:'',bodyWariant:bodyWariant,rand:{r1:times.r1,r2:times.r2},opisWin:{start:times.opisStart,end:times.opisEnd},stale:+(11+Math.random()*4).toFixed(2),t:now()};
   saveJSON('r_last',last);losDate=todayStr();save('r_losd',losDate);
   potwierdzone=false;save('r_potw','');
   pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
@@ -1045,7 +1060,7 @@ function init(){
     checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    bootMsg('<span class="green">Gotowe v4.10.7</span>');
+    bootMsg('<span class="green">Gotowe v4.10.8</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
