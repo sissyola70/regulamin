@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pani Regulamin v4.10.8</title>
+<title>Pani Regulamin v4.10.9</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
@@ -51,7 +51,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
 <body>
 <div class="container">
   <h1>Pani Regulamin</h1>
-  <p class="sub">Wersja 4.10.8</p>
+  <p class="sub">Wersja 4.10.9</p>
   <div class="tabs">
     <button type="button" class="tab active" id="t1">Losowanie</button>
     <button type="button" class="tab" id="t2">Kontrola</button>
@@ -77,6 +77,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
       <div class="box small" id="netInfo" style="display:none">Serwer: pobieranie...</div>
       <input type="number" id="temp" style="display:none" style="display:none" placeholder="Temp z serwera" step="0.1" inputmode="decimal" readonly>
       <button type="button" class="main-btn" id="btnLosuj">Egzekwuj decyzje</button>
+      <button type="button" class="main-btn" id="btnLosujExtra" style="background:#c0392b">Dodatkowe losowanie (−5 pkt)</button>
       <button type="button" class="main-btn gray" id="btnJutro">Los na jutro (-2)</button>
       
       <button type="button" class="main-btn gray" id="btnWyjazd">Dzien wyjazdowy</button>
@@ -214,12 +215,10 @@ function fmt(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;m
 function weekNum(){var n=clock(),o=new Date(n.getFullYear(),0,1);return Math.ceil((((n-o)/86400000)+o.getDay()+1)/7)+'-'+n.getFullYear()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
 var CEL=24,sezon,tryb,punkty,week,hist,last,lastAsk,askCount,askDate,passa,lastViol,dziennik,meldunki,potwierdzone,losDate,karaCount,blokada,karaToday,odrobToday,odrobPkt,odrobDone,karnyLeft,palOdm,palDate,lastPal,kombNext,kombAsk,kombAskDate,lastKombAsk;
-var BUTY_BAL=['baletki czarne','baletki lososiowe','baletki biale','baleriny klasyczne','baleriny z paskiem CROSS','baleriny klasyczne CROSS','baleriny zapinane BONPRIX','baleriny klasyczne z zapięciem wokół kostki'];
-var BUTY_LUZ=['wywrotki','tenisowki'];
+var BUTY_ALL=['nowe balerinki','baletki czarne','baletki lososiowe','baletki biale','baleriny klasyczne','baleriny z paskiem CROSS','baleriny klasyczne CROSS','baleriny zapinane BONPRIX','baleriny klasyczne z zapięciem wokół kostki','wywrotki','baleriny nowe'];
 function losujButy(temp,twarda){
-  if(Math.random()<0.60)return 'nowe balerinki';
-  if(twarda){if(Math.random()<0.15)return 'baletki czarne';return pick(BUTY_BAL.slice(1))}
-  if(Math.random()<0.15)return 'baletki czarne';return pick(BUTY_BAL.slice(1).concat(BUTY_LUZ));
+  // zrównane szanse na wszystkie obuwie
+  return pick(BUTY_ALL);
 }
 
 function setNetInfo(s){var el=$('netInfo');if(el)el.innerHTML=s}
@@ -549,6 +548,14 @@ function dzienWyjazdowy(){
   pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updatePkt();
   alert('Dzien wyjazdowy. '+(po?'-7 (po losowaniu)':'-5')+'. Nastepne losowanie: kombinezon obowiazkowy.');
 }
+function losujExtra(){
+  if(!confirm('Dodatkowe losowanie za −5 pkt. Kontynuować?'))return;
+  addPkt(-5,'Dodatkowe losowanie (−5)');
+  addHist('DODATKOWE LOSOWANIE','koszt −5 pkt');
+  window._forceLos = true;
+  losuj(); // wykonaj normalne losowanie (z obejściem limitu)
+  window._forceLos = false;
+}
 function losuj(){
   if(hour()>=17){alert('Po 17:00 nie wolno');return}
   if(losDate===todayStr()){alert('Dzis juz bylo losowanie. Raz i dosc.');return}
@@ -563,7 +570,7 @@ function losuj(){
 
   var gorna=losujGorna(),spod=losujSpod(),det='',godz='-',stopki=false,komb=false,pkt=0;
   // v4.10.2: wyklucz romper + kombinezon
-  // v4.10.8: zima 65%, temp <= -5 obligatoryjny kombinezon
+  // v4.10.9: zima 65%, temp <= -5 obligatoryjny kombinezon
   var tempNow = srvTemp;
   if(tempNow<=-5){
     komb=true;
@@ -571,9 +578,17 @@ function losuj(){
     komb=(sezon==='letnia')?(Math.random()<0.15):(Math.random()<0.65);
   }
   if(komb && gorna==='Romper'){gorna='Kostium gimnastyczny';addHist('KOREKTA','romper+kombinezon → kostium gimnastyczny');}
-  // v4.10.8: przy kombinezonie (nie kostium) losuj wariant body
+  // v4.10.9: przy kombinezonie (nie kostium) losuj wariant body
   var bodyWariant='';
-  if(komb && gorna!=='Kostium gimnastyczny'){
+  // v4.10.9: 
+  // Kostium gimnastyczny → tylko body lub bez (romper wykluczony)
+  // Kombinezon + nie-kostium → body na ramiączkach / z długim rękawem / bez
+  if(gorna==='Kostium gimnastyczny'){
+    var rv=Math.random();
+    if(rv<0.50){ bodyWariant='body z długim rękawem'; }
+    else{ bodyWariant='bez body'; }
+    addHist('WARIANT (kostium)','tylko body/bez → '+bodyWariant);
+  }else if(komb){
     var rv=Math.random();
     if(rv<0.34){ bodyWariant='body na ramiączkach'; }
     else if(rv<0.67){ bodyWariant='body z długim rękawem'; }
@@ -594,10 +609,16 @@ function losuj(){
     else stopki=true;
   }else{det=losujRaj(temp);godz=blokada?'17:00':fmt(14+Math.random()*3);pkt+=1}
 
-  var kolejny=(losDate===todayStr());
+  var kolejny=(losDate===todayStr()) && !window._forceLos;
   if(pkt>2)pkt=2;
-  if(!kolejny){addPkt(pkt,'Losowanie: '+gorna+(komb?' + kombinezon':'')+' / '+spod+' / '+buty+(det?(' / '+det+' do '+godz):' / stopki')+' / kontrola '+fmt(ctrl));addHist('Sezon/temp',sezon+' '+temp+' C');}
-  else addHist('Losowanie TEST','bez pkt (kolejne w dniu)');
+  if(!kolejny){
+    addPkt(pkt,'Losowanie: '+gorna+(komb?' + kombinezon':'')+' / '+spod+' / '+buty+(det?(' / '+det+' do '+godz):' / stopki')+' / kontrola '+fmt(ctrl));
+    addHist('Sezon/temp',sezon+' '+temp+' C');
+  }else{
+    addHist('Losowanie','odmowa — już było dziś');
+    alert('Losowanie już było dziś. Użyj "Dodatkowe losowanie (−5 pkt)".');
+    return;
+  }
   var dopisek='';
   var times = genRandTimes();
   // addHist('Losowe'...) usuniete — godziny nie odpowiadaja rzeczywistym meldunkom
@@ -956,7 +977,7 @@ function nalozKary(){
       'DODATEK: kolor nie czarny / biale albo jaskrawe 40 den do 17',
       'DODATEK: druga para rajstop na wylosowane do 17',
       'DODATEK: kombinezon zapięty, bez rozpinania do 17',
-      'DODATEK: obuwie ciasniejsze (biale/CROSS), nie tenisowki',
+      'DODATEK: obuwie ciasniejsze (biale/CROSS), nie baleriny nowe',
       'DODATEK: zakaz pytania + rajstopy do 17'
     ];
     if(!(tmp>12)) pula.push('DODATEK: POLAR — grube bawełniane, bardzo cieple, na cienkie do 17');
@@ -1035,7 +1056,7 @@ function bind(){
   $('t3').onclick=function(){go('kary')};$('t4').onclick=function(){go('odrabianie')};
   $('t5').onclick=function(){go('dziennik')};
   $('bLos').onclick=function(){setMode('los')};$('bTrack').onclick=function(){setMode('track')};
-  $('btnLosuj').onclick=losuj;if($('btnJutro'))$('btnJutro').onclick=losNaJutro;pokazJutro();if($('btnSuka'))$('btnSuka').onclick=doSuka;if($('btnZakoncz'))$('btnZakoncz').onclick=zakonczDzien;if($('btnOpis'))$('btnOpis').onclick=doOpis;if($('btnWyjazd'))$('btnWyjazd').onclick=dzienWyjazdowy;if($('askKomb'))$('askKomb').onclick=pytajKomb;$('btnPotwierdz').onclick=potwierdzStroj;if($('btnPotwierdzCtrl'))$('btnPotwierdzCtrl').onclick=potwierdzStroj;$('askBtn').onclick=pytaj;
+  $('btnLosuj').onclick=losuj;if($('btnLosujExtra'))$('btnLosujExtra').onclick=losujExtra;if($('btnJutro'))$('btnJutro').onclick=losNaJutro;pokazJutro();if($('btnSuka'))$('btnSuka').onclick=doSuka;if($('btnZakoncz'))$('btnZakoncz').onclick=zakonczDzien;if($('btnOpis'))$('btnOpis').onclick=doOpis;if($('btnWyjazd'))$('btnWyjazd').onclick=dzienWyjazdowy;if($('askKomb'))$('askKomb').onclick=pytajKomb;$('btnPotwierdz').onclick=potwierdzStroj;if($('btnPotwierdzCtrl'))$('btnPotwierdzCtrl').onclick=potwierdzStroj;$('askBtn').onclick=pytaj;
   $('btnTrack').onclick=zapiszTrack;$('btnTxt').onclick=pobierz;
   $('btn900').onclick=function(){zamelduj(9,'h9')};$('btn1200').onclick=function(){zamelduj(12,'h12')};
   $('btn1500').onclick=function(){zamelduj(15,'h15')};
@@ -1060,7 +1081,7 @@ function init(){
     checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    bootMsg('<span class="green">Gotowe v4.10.8</span>');
+    bootMsg('<span class="green">Gotowe v4.10.9</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
