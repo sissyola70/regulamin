@@ -578,6 +578,8 @@ function losuj(){
     komb=(sezon==='letnia')?(Math.random()<0.15):(Math.random()<0.65);
   }
   if(komb && gorna==='Romper'){gorna='Kostium gimnastyczny';addHist('KOREKTA','romper+kombinezon → kostium gimnastyczny');}
+  // jeśli wylosowany kostium — nie dokładaj kombinezonu
+  if(gorna==='Kostium gimnastyczny'){ komb=false; }
   // v4.10.9: przy kombinezonie (nie kostium) losuj wariant body
   var bodyWariant='';
   // v4.10.9: 
@@ -629,7 +631,7 @@ function losuj(){
     else det='40 den — '+dopisek;
     addHist('DOPISEK',dopisek+' | rajstopy '+(det||'-')+' | buty '+buty+' | do '+godz);
   }
-  last={gorna:gorna+(komb?' + kombinezon':'')+(bodyWariant?(' • '+bodyWariant):''),spod:spod,buty:buty,det:det,godz:godz,stopki:stopki,komb:komb,zip:zip,sezon:sezon,ctrlH:ctrl,temp:temp,dopisek:dopisek,zadanie:'',bodyWariant:bodyWariant,rand:{r1:times.r1,r2:times.r2},opisWin:{start:times.opisStart,end:times.opisEnd},stale:+(11+Math.random()*4).toFixed(2),t:now()};
+  last={gorna:(gorna==='Kostium gimnastyczny'?gorna:(gorna+(komb?' + kombinezon':'')))+(bodyWariant?(' • '+bodyWariant):''),spod:spod,buty:buty,det:det,godz:godz,stopki:stopki,komb:komb,zip:zip,sezon:sezon,ctrlH:ctrl,temp:temp,dopisek:dopisek,zadanie:'',bodyWariant:bodyWariant,rand:{r1:times.r1,r2:times.r2},opisWin:{start:times.opisStart,end:times.opisEnd},stale:+(11+Math.random()*4).toFixed(2),t:now()};
   saveJSON('r_last',last);losDate=todayStr();save('r_losd',losDate);
   potwierdzone=false;save('r_potw','');
   pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
