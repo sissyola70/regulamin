@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pani Regulamin v4.10.10</title>
+<title>Pani Regulamin v4.10.11</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
@@ -51,7 +51,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
 <body>
 <div class="container">
   <h1>Pani Regulamin</h1>
-  <p class="sub">Wersja 4.10.10</p>
+  <p class="sub">Wersja 4.10.11</p>
   <div class="tabs">
     <button type="button" class="tab active" id="t1">Losowanie</button>
     <button type="button" class="tab" id="t2">Kontrola</button>
@@ -70,7 +70,15 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
       <button type="button" class="btn active" id="bLos">Losowanie</button>
       <button type="button" class="btn" id="bTrack">Sledzenie</button>
     </div>
-    <div class="box" id="pktBox" style="display:none">Punkty: <span class="points" id="pkt">0</span> / 24<div id="pktInfo" class="small"></div></div>
+    <div class="box" id="pktBox" style="display:none">Punkty: <span class="points" id="pkt">0</span> / 26<div id="pktInfo" class="small"></div></div>
+    <div class="box" id="jednorazoweBox">
+      <h2 style="font-size:.9rem;color:#9fd">Jednorazowe akcje v4.10.11</h2>
+      <button type="button" class="main-btn gray" id="btnResetOnce">Jednorazowy reset punktów do 0</button>
+      <div class="small" id="resetOnceInfo">Dostępny</div>
+      <input type="number" id="addOnceIle" placeholder="Ile punktów dodać (jednorazowo)" step="0.5">
+      <button type="button" class="main-btn" id="btnAddOnce">Jednorazowe dodanie punktów</button>
+      <div class="small" id="addOnceInfo">Dostępne</div>
+    </div>
     <div class="box" style="display:none">Passa: <strong id="passa">0</strong> • Odrabianie: <strong id="odrobInfo">0</strong>/3</div>
     <div class="box small" id="askInfo" style="display:none">Pytania: 0/2 • koszt -1</div>
     <div id="areaLos">
@@ -214,7 +222,7 @@ function hour(){var n=clock();return n.getHours()+n.getMinutes()/60}
 function fmt(h){var hh=Math.floor(h),mm=Math.round((h-hh)*60);if(mm===60){hh++;mm=0}return hh+':'+(mm<10?'0':'')+mm}
 function weekNum(){var n=clock(),o=new Date(n.getFullYear(),0,1);return Math.ceil((((n-o)/86400000)+o.getDay()+1)/7)+'-'+n.getFullYear()}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-var CEL=24,sezon,tryb,punkty,week,hist,last,lastAsk,askCount,askDate,passa,lastViol,dziennik,meldunki,potwierdzone,losDate,karaCount,blokada,karaToday,odrobToday,odrobPkt,odrobDone,karnyLeft,palOdm,palDate,lastPal,kombNext,kombAsk,kombAskDate,lastKombAsk;
+var CEL=26,sezon,tryb,punkty,week,hist,last,lastAsk,askCount,askDate,passa,lastViol,dziennik,meldunki,potwierdzone,losDate,karaCount,blokada,karaToday,odrobToday,odrobPkt,odrobDone,karnyLeft,palOdm,palDate,lastPal,kombNext,kombAsk,kombAskDate,lastKombAsk;
 var BUTY_ALL=['nowe balerinki','baletki czarne','baletki lososiowe','baletki biale','baleriny klasyczne','baleriny z paskiem CROSS','baleriny klasyczne CROSS','baleriny zapinane BONPRIX','baleriny klasyczne z zapięciem wokół kostki','wywrotki','baleriny nowe'];
 function losujButy(temp,twarda){
   // zrównane szanse na wszystkie obuwie
@@ -496,10 +504,10 @@ function losujGorna(){
 }
 function losujSpod(){var r=Math.random();if(r<0.45)return 'MAJTKI';if(r<0.90)return 'MAJTKI STRING';return 'BODY STRING'}
 var JASK=['BIALE','ROZOWE','ZOLTE','LIMONKA','CZERWONE','FIOLETOWE','BLEKIT KROLEWSKI'];
-var CIEMNE=['CZARNE','GRAFITOWE','BORDOWE','GRANATOWE','CIELISTE','ZIELONE BUTELKOWE'];
+var CIEMNE=['CZARNE','GRAFITOWE','BORDOWE','CIELISTE','ZIELONE BUTELKOWE'];
 function kolorRaj(temp){
   var r=Math.random(),tr=(temp<15)?0.08:0.10;
-  if(r<0.45)return 'jaskrawe '+pick(JASK);
+  if(r<0.62)return 'jaskrawe '+pick(JASK);
   if(r<0.25+tr)return 'TRANSPARENTNE';
   return pick(CIEMNE);
 }
@@ -569,7 +577,7 @@ function losuj(){
   if(karnyLeft>0){startKarny();return}
 
   var gorna='',spod=losujSpod(),det='',godz='-',stopki=false,komb=false,pkt=0,bodyWariant='';
-  // v4.10.10: najpierw decyzja o kombinezonie, potem górę w zależności od tego
+  // v4.10.11: najpierw decyzja o kombinezonie, potem górę w zależności od tego
   var tempNow = srvTemp;
   if(tempNow<=-5){
     komb=true;
@@ -814,6 +822,30 @@ function resetPkt(){
   if(!confirm('Wyzerowac punkty?'))return;
   punkty=0;save('r_pkt',0);updatePkt();addHist('RESET','punkty 0');alert('Punkty 0');
 }
+function resetOnce(){
+  if(load('r_resetOnce')){alert('Jednorazowy reset już wykorzystany');return}
+  if(!confirm('Jednorazowy reset punktów do 0? Nie da się powtórzyć.'))return;
+  punkty=0;save('r_pkt',0);save('r_resetOnce','1');updatePkt();addHist('JEDNORAZOWY RESET','punkty → 0');
+  alert('Punkty wyzerowane (jednorazowo)');
+  updateOnceUI();
+}
+function addOnce(){
+  if(load('r_addOnce')){alert('Jednorazowe dodanie już wykorzystane');return}
+  var ile=parseFloat(($('addOnceIle')&&$('addOnceIle').value)||'');
+  if(isNaN(ile)||ile===0){alert('Podaj liczbę punktów');return}
+  if(!confirm('Dodać jednorazowo '+ile+' pkt? Nie da się powtórzyć.'))return;
+  punkty+=ile;save('r_pkt',punkty);save('r_addOnce','1');updatePkt();addHist('JEDNORAZOWE DODANIE',(ile>0?'+':'')+ile+' pkt');
+  alert('Dodano '+ile+' pkt (jednorazowo)');
+  if($('addOnceIle'))$('addOnceIle').value='';
+  updateOnceUI();
+}
+function updateOnceUI(){
+  var r=$('resetOnceInfo'),a=$('addOnceInfo'),br=$('btnResetOnce'),ba=$('btnAddOnce');
+  if(load('r_resetOnce')){if(r)r.innerHTML='<span class="red">Wykorzystany</span>';if(br)br.disabled=true}
+  else{if(r)r.innerHTML='Dostępny';if(br)br.disabled=false}
+  if(load('r_addOnce')){if(a)a.innerHTML='<span class="red">Wykorzystane</span>';if(ba)ba.disabled=true}
+  else{if(a)a.innerHTML='Dostępne';if(ba)ba.disabled=false}
+}
 
 function pytajKomb(){
   var res=$('result');
@@ -1055,6 +1087,8 @@ function bind(){
   $('t5').onclick=function(){go('dziennik')};
   $('bLos').onclick=function(){setMode('los')};$('bTrack').onclick=function(){setMode('track')};
   $('btnLosuj').onclick=losuj;if($('btnLosujExtra'))$('btnLosujExtra').onclick=losujExtra;if($('btnJutro'))$('btnJutro').onclick=losNaJutro;pokazJutro();if($('btnSuka'))$('btnSuka').onclick=doSuka;if($('btnZakoncz'))$('btnZakoncz').onclick=zakonczDzien;if($('btnOpis'))$('btnOpis').onclick=doOpis;if($('btnWyjazd'))$('btnWyjazd').onclick=dzienWyjazdowy;if($('askKomb'))$('askKomb').onclick=pytajKomb;$('btnPotwierdz').onclick=potwierdzStroj;if($('btnPotwierdzCtrl'))$('btnPotwierdzCtrl').onclick=potwierdzStroj;$('askBtn').onclick=pytaj;
+  if($('btnResetOnce'))$('btnResetOnce').onclick=resetOnce;
+  if($('btnAddOnce'))$('btnAddOnce').onclick=addOnce;
   $('btnTrack').onclick=zapiszTrack;$('btnTxt').onclick=pobierz;
   $('btn900').onclick=function(){zamelduj(9,'h9')};$('btn1200').onclick=function(){zamelduj(12,'h12')};
   $('btn1500').onclick=function(){zamelduj(15,'h15')};
@@ -1066,8 +1100,11 @@ function bind(){
 function init(){
   try{
     sezon=load('r_sezon','letnia');tryb=load('r_tryb','los');
-    if(!load('r_reset43')){localStorage.removeItem('r_resetOnce');save('r_reset43','1')} punkty=parseFloat(load('r_pkt','0'))||0;week=load('r_week','');
-    hist=loadJSON('r_hist',[]);last=loadJSON('r_last',null);
+    hist=loadJSON('r_hist',[]);
+    punkty=parseFloat(load('r_pkt','0'))||0;
+    // v4.10.11: jednorazowe akcje (reset i dodanie pkt) przez przyciski, flagi r_resetOnce / r_addOnce
+    week=load('r_week','');
+    last=loadJSON('r_last',null);
     lastAsk=parseInt(load('r_ask','0'),10)||0;askCount=parseInt(load('r_askc','0'),10)||0;askDate=load('r_askd','');palOdm=parseInt(load('r_palO','0'),10)||0;palDate=load('r_palD','');lastPal=parseInt(load('r_palT','0'),10)||0;kombAsk=parseInt(load('r_kac','0'),10)||0;kombAskDate=load('r_kad','');lastKombAsk=parseInt(load('r_kat','0'),10)||0;
     passa=parseInt(load('r_passa','0'),10)||0;lastViol=load('r_viol','');
     dziennik=loadJSON('r_dz',[]);meldunki=loadJSON('r_meld',{});
@@ -1076,15 +1113,12 @@ function init(){
     odrobToday=load('r_odD','');odrobPkt=parseFloat(load('r_odP','0'))||0;odrobDone=loadJSON('r_odK',{});
     karnyLeft=parseInt(load('r_karnyL','0'),10)||0;blokada=false;kombNext=(load('r_kombN','')==='1');
     bind();setMode(tryb);pokazSezon();pobierzSerwer().then(function(){updateDayGuards();showStatus()}).catch(function(){updateDayGuards()});
-    checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
+    checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();updateOnceUI();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    bootMsg('<span class="green">Gotowe v4.10.10</span>');
+    bootMsg('<span class="green">Gotowe v4.10.11</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
-
-<style>
-</style>
