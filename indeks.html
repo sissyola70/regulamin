@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pani Regulamin v4.10.11</title>
+<title>Pani Regulamin v5.0.0</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
@@ -71,14 +71,6 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
       <button type="button" class="btn" id="bTrack">Sledzenie</button>
     </div>
     <div class="box" id="pktBox" style="display:none">Punkty: <span class="points" id="pkt">0</span> / 26<div id="pktInfo" class="small"></div></div>
-    <div class="box" id="jednorazoweBox">
-      <h2 style="font-size:.9rem;color:#9fd">Jednorazowe akcje v4.10.11</h2>
-      <button type="button" class="main-btn gray" id="btnResetOnce">Jednorazowy reset punktów do 0</button>
-      <div class="small" id="resetOnceInfo">Dostępny</div>
-      <input type="number" id="addOnceIle" placeholder="Ile punktów dodać (jednorazowo)" step="0.5">
-      <button type="button" class="main-btn" id="btnAddOnce">Jednorazowe dodanie punktów</button>
-      <div class="small" id="addOnceInfo">Dostępne</div>
-    </div>
     <div class="box" style="display:none">Passa: <strong id="passa">0</strong> • Odrabianie: <strong id="odrobInfo">0</strong>/3</div>
     <div class="box small" id="askInfo" style="display:none">Pytania: 0/2 • koszt -1</div>
     <div id="areaLos">
@@ -183,10 +175,6 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
       <div class="check"><label><input type="checkbox" class="odrob" data-pkt="0.5" data-key="pranie"> Pranie/skladanie kompletu (+0.5)</label></div>
       <div class="check"><label><input type="checkbox" class="odrob" data-pkt="2" data-key="wkladki"> Wkladki 34 mm min. 30 min (+2)</label></div>
       <button type="button" class="main-btn green" id="btnOdrob">Zaliczy zaznaczone</button>
-      <p class="small" style="margin-top:12px">Wlasne punkty — max lacznie 3 / dzien. Bez opisu = -3, bez dnia kary.</p>
-      <input type="number" id="odrobIle" placeholder="Ile pkt" step="0.5" min="0.5" max="3">
-      <textarea id="odrobOpis" placeholder="Za co (obowiazkowe)"></textarea>
-      <button type="button" class="main-btn" id="btnOdrobWlasne">Dodaj wlasne punkty</button>
     </div>
   </div>
 
@@ -507,7 +495,7 @@ var JASK=['BIALE','ROZOWE','ZOLTE','LIMONKA','CZERWONE','FIOLETOWE','BLEKIT KROL
 var CIEMNE=['CZARNE','GRAFITOWE','BORDOWE','CIELISTE','ZIELONE BUTELKOWE'];
 function kolorRaj(temp){
   var r=Math.random(),tr=(temp<15)?0.08:0.10;
-  if(r<0.62)return 'jaskrawe '+pick(JASK);
+  if(r<0.53)return 'jaskrawe '+pick(JASK);
   if(r<0.25+tr)return 'TRANSPARENTNE';
   return pick(CIEMNE);
 }
@@ -577,7 +565,7 @@ function losuj(){
   if(karnyLeft>0){startKarny();return}
 
   var gorna='',spod=losujSpod(),det='',godz='-',stopki=false,komb=false,pkt=0,bodyWariant='';
-  // v4.10.11: najpierw decyzja o kombinezonie, potem górę w zależności od tego
+  // v5.0.0: najpierw decyzja o kombinezonie, potem górę w zależności od tego
   var tempNow = srvTemp;
   if(tempNow<=-5){
     komb=true;
@@ -590,14 +578,14 @@ function losuj(){
     // kombinezon wylosowany → tylko body z długim rękawem, kostium, lub bez
     var r = Math.random();
     if(r<0.40){ gorna='Body z dlugim rekawem'; }
-    else if(r<0.75){ gorna='Kostium gimnastyczny'; }
+    else if(r<0.80){ gorna='Kostium gimnastyczny'; }
     else{ gorna='bez'; }
     addHist('KOMBINEZON','góra: '+gorna);
   }else{
     // kombinezon nie wylosowany → romper, kostium, lub body z długim rękawem
     var r = Math.random();
-    if(r<0.35){ gorna='Romper'; }
-    else if(r<0.70){ gorna='Kostium gimnastyczny'; }
+    if(r<0.15){ gorna='Romper'; }
+    else if(r<0.55){ gorna='Kostium gimnastyczny'; }
     else{ gorna='Body z dlugim rekawem'; }
     addHist('BEZ KOMBINEZONU','góra: '+gorna);
   }
@@ -818,34 +806,6 @@ function potwierdzStroj(){
   potwierdzone=true;save('r_potw',todayStr());addHist('Potwierdzenie','OK');
   $('btnPotwierdz').style.display='none';pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();
 }
-function resetPkt(){
-  if(!confirm('Wyzerowac punkty?'))return;
-  punkty=0;save('r_pkt',0);updatePkt();addHist('RESET','punkty 0');alert('Punkty 0');
-}
-function resetOnce(){
-  if(load('r_resetOnce')){alert('Jednorazowy reset już wykorzystany');return}
-  if(!confirm('Jednorazowy reset punktów do 0? Nie da się powtórzyć.'))return;
-  punkty=0;save('r_pkt',0);save('r_resetOnce','1');updatePkt();addHist('JEDNORAZOWY RESET','punkty → 0');
-  alert('Punkty wyzerowane (jednorazowo)');
-  updateOnceUI();
-}
-function addOnce(){
-  if(load('r_addOnce')){alert('Jednorazowe dodanie już wykorzystane');return}
-  var ile=parseFloat(($('addOnceIle')&&$('addOnceIle').value)||'');
-  if(isNaN(ile)||ile===0){alert('Podaj liczbę punktów');return}
-  if(!confirm('Dodać jednorazowo '+ile+' pkt? Nie da się powtórzyć.'))return;
-  punkty+=ile;save('r_pkt',punkty);save('r_addOnce','1');updatePkt();addHist('JEDNORAZOWE DODANIE',(ile>0?'+':'')+ile+' pkt');
-  alert('Dodano '+ile+' pkt (jednorazowo)');
-  if($('addOnceIle'))$('addOnceIle').value='';
-  updateOnceUI();
-}
-function updateOnceUI(){
-  var r=$('resetOnceInfo'),a=$('addOnceInfo'),br=$('btnResetOnce'),ba=$('btnAddOnce');
-  if(load('r_resetOnce')){if(r)r.innerHTML='<span class="red">Wykorzystany</span>';if(br)br.disabled=true}
-  else{if(r)r.innerHTML='Dostępny';if(br)br.disabled=false}
-  if(load('r_addOnce')){if(a)a.innerHTML='<span class="red">Wykorzystane</span>';if(ba)ba.disabled=true}
-  else{if(a)a.innerHTML='Dostępne';if(ba)ba.disabled=false}
-}
 
 function pytajKomb(){
   var res=$('result');
@@ -938,27 +898,6 @@ function zaliczOdrob(){
   save('r_odP',String(odrobPkt));saveJSON('r_odK',odrobDone);save('r_odD',todayStr());
   addPkt(suma,'Odrabianie: '+opis.join('; '));
   for(var j=0;j<list.length;j++)list[j].checked=false;updateOdrob();
-}
-function zaliczOdrobWlasne(){
-  updateOdrob();
-  if(hour()<15){addPkt(-3,'Odrabianie przed 15:00');alert('Odrabianie przed 15:00 = -3');return}
-  if(karaToday===todayStr()){alert('Dzien kary — brak odrabiania');return}
-  if(last&&String(last.gorna).indexOf('DZIEN KARNY')>=0&&losDate===todayStr()){alert('Dzien karny — brak odrabiania');return}
-  var ile=parseFloat(($('odrobIle')&&$('odrobIle').value)||'');
-  var opis=($('odrobOpis')&&$('odrobOpis').value||'').trim();
-  if(!opis){
-    addPkt(-3,'Odrabianie bez opisu');
-    alert('Brak opisu = -3. Odrabianie nadal mozliwe.');
-    return;
-  }
-  if(isNaN(ile)||ile<=0){alert('Podaj liczbe punktow');return}
-  if(odrobPkt+ile>3.001){alert('Limit +5 na dzien (zostalo '+(3-odrobPkt).toFixed(1)+')');return}
-  odrobPkt=+(odrobPkt+ile).toFixed(2);
-  save('r_odP',String(odrobPkt));save('r_odD',todayStr());
-  addPkt(ile,'Odrabianie wlasne: '+opis+' (+'+ile+')');
-  if($('odrobIle'))$('odrobIle').value='';
-  if($('odrobOpis'))$('odrobOpis').value='';
-  updateOdrob();
 }
 function showKaraHist(){
   var el=$('karaHist');if(!el)return;
@@ -1087,14 +1026,12 @@ function bind(){
   $('t5').onclick=function(){go('dziennik')};
   $('bLos').onclick=function(){setMode('los')};$('bTrack').onclick=function(){setMode('track')};
   $('btnLosuj').onclick=losuj;if($('btnLosujExtra'))$('btnLosujExtra').onclick=losujExtra;if($('btnJutro'))$('btnJutro').onclick=losNaJutro;pokazJutro();if($('btnSuka'))$('btnSuka').onclick=doSuka;if($('btnZakoncz'))$('btnZakoncz').onclick=zakonczDzien;if($('btnOpis'))$('btnOpis').onclick=doOpis;if($('btnWyjazd'))$('btnWyjazd').onclick=dzienWyjazdowy;if($('askKomb'))$('askKomb').onclick=pytajKomb;$('btnPotwierdz').onclick=potwierdzStroj;if($('btnPotwierdzCtrl'))$('btnPotwierdzCtrl').onclick=potwierdzStroj;$('askBtn').onclick=pytaj;
-  if($('btnResetOnce'))$('btnResetOnce').onclick=resetOnce;
-  if($('btnAddOnce'))$('btnAddOnce').onclick=addOnce;
   $('btnTrack').onclick=zapiszTrack;$('btnTxt').onclick=pobierz;
   $('btn900').onclick=function(){zamelduj(9,'h9')};$('btn1200').onclick=function(){zamelduj(12,'h12')};
   $('btn1500').onclick=function(){zamelduj(15,'h15')};
   $('btnCtrl').onclick=function(){if(last&&last.ctrlH)zamelduj(last.ctrlH,'hCtrl')};
   $('btnRozlicz').onclick=rozliczDzien;$('btnPodsum').onclick=podsumujDzien;$('btnKary').onclick=nalozKary;if($('karaSel'))$('karaSel').onchange=syncKaraSel;if($('karaPkt'))$('karaPkt').oninput=updateSumaKar;
-  $('btnOdrob').onclick=zaliczOdrob;if($('btnOdrobWlasne'))$('btnOdrobWlasne').onclick=zaliczOdrobWlasne;$('btnDz').onclick=zapiszDziennik;if($('btnExpDz'))$('btnExpDz').onclick=eksportDziennik;if($('btnArch'))$('btnArch').onclick=pobierzArchiwum;
+  $('btnOdrob').onclick=zaliczOdrob;$('btnDz').onclick=zapiszDziennik;if($('btnExpDz'))$('btnExpDz').onclick=eksportDziennik;if($('btnArch'))$('btnArch').onclick=pobierzArchiwum;
   document.addEventListener('change',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('kara'))updateSumaKar()});
 }
 function init(){
@@ -1102,7 +1039,6 @@ function init(){
     sezon=load('r_sezon','letnia');tryb=load('r_tryb','los');
     hist=loadJSON('r_hist',[]);
     punkty=parseFloat(load('r_pkt','0'))||0;
-    // v4.10.11: jednorazowe akcje (reset i dodanie pkt) przez przyciski, flagi r_resetOnce / r_addOnce
     week=load('r_week','');
     last=loadJSON('r_last',null);
     lastAsk=parseInt(load('r_ask','0'),10)||0;askCount=parseInt(load('r_askc','0'),10)||0;askDate=load('r_askd','');palOdm=parseInt(load('r_palO','0'),10)||0;palDate=load('r_palD','');lastPal=parseInt(load('r_palT','0'),10)||0;kombAsk=parseInt(load('r_kac','0'),10)||0;kombAskDate=load('r_kad','');lastKombAsk=parseInt(load('r_kat','0'),10)||0;
@@ -1113,10 +1049,10 @@ function init(){
     odrobToday=load('r_odD','');odrobPkt=parseFloat(load('r_odP','0'))||0;odrobDone=loadJSON('r_odK',{});
     karnyLeft=parseInt(load('r_karnyL','0'),10)||0;blokada=false;kombNext=(load('r_kombN','')==='1');
     bind();setMode(tryb);pokazSezon();pobierzSerwer().then(function(){updateDayGuards();showStatus()}).catch(function(){updateDayGuards()});
-    checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();updateOnceUI();
+    checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    bootMsg('<span class="green">Gotowe v4.10.11</span>');
+    bootMsg('<span class="green">Gotowe v5.0.0</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
