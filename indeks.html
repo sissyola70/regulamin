@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Pani Regulamin v5.0.0</title>
+<title>Pani Regulamin v5.0.1</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,Segoe UI,Arial,sans-serif;background:#0b0f14;color:#e8eef6;padding:0;min-height:100vh}
@@ -51,7 +51,7 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
 <body>
 <div class="container">
   <h1>Pani Regulamin</h1>
-  <p class="sub">Wersja 5.0.0</p>
+  <p class="sub">Wersja 5.0.1</p>
   <div class="tabs">
     <button type="button" class="tab active" id="t1">Losowanie</button>
     <button type="button" class="tab" id="t2">Kontrola</button>
@@ -175,6 +175,12 @@ h2{margin:4px 0;font-size:1rem;color:#9fd}
       <div class="check"><label><input type="checkbox" class="odrob" data-pkt="0.5" data-key="pranie"> Pranie/skladanie kompletu (+0.5)</label></div>
       <div class="check"><label><input type="checkbox" class="odrob" data-pkt="2" data-key="wkladki"> Wkladki 34 mm min. 30 min (+2)</label></div>
       <button type="button" class="main-btn green" id="btnOdrob">Zaliczy zaznaczone</button>
+      <hr style="border:0;border-top:1px solid #345;margin:16px 0">
+      <h2 style="font-size:.9rem;color:#9fd">Dodanie punktów (raz w tygodniu)</h2>
+      <p class="small">Max +5 pkt, tylko raz na tydzień.</p>
+      <input type="number" id="weekAddIle" placeholder="Ile pkt (max 5)" step="0.5" min="0.5" max="5">
+      <button type="button" class="main-btn" id="btnWeekAdd">Dodaj punkty (raz/tydzień)</button>
+      <div class="small" id="weekAddInfo">Sprawdzanie...</div>
     </div>
   </div>
 
@@ -806,6 +812,31 @@ function potwierdzStroj(){
   potwierdzone=true;save('r_potw',todayStr());addHist('Potwierdzenie','OK');
   $('btnPotwierdz').style.display='none';pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();
 }
+function weekAddPkt(){
+  var currentWeek=weekNum();
+  var lastWeek=load('r_addWeek','');
+  if(lastWeek===currentWeek){alert('W tym tygodniu już dodano punkty');return}
+  var ile=parseFloat(($('weekAddIle')&&$('weekAddIle').value)||'');
+  if(isNaN(ile)||ile<=0||ile>5){alert('Podaj liczbę od 0.5 do 5');return}
+  if(!confirm('Dodać '+ile+' pkt? (raz w tygodniu)'))return;
+  punkty+=ile;save('r_pkt',punkty);save('r_addWeek',currentWeek);
+  updatePkt();addHist('DODANIE TYGODNIOWE','+'+ile+' pkt (tydzień '+currentWeek+')');
+  alert('Dodano +'+ile+' pkt');
+  if($('weekAddIle'))$('weekAddIle').value='';
+  updateWeekAddUI();
+}
+function updateWeekAddUI(){
+  var info=$('weekAddInfo'),btn=$('btnWeekAdd');
+  var currentWeek=weekNum();
+  var lastWeek=load('r_addWeek','');
+  if(lastWeek===currentWeek){
+    if(info)info.innerHTML='<span class="red">Już wykorzystane w tym tygodniu</span>';
+    if(btn)btn.disabled=true;
+  }else{
+    if(info)info.innerHTML='Dostępne (max +5)';
+    if(btn)btn.disabled=false;
+  }
+}
 
 function pytajKomb(){
   var res=$('result');
@@ -1031,7 +1062,7 @@ function bind(){
   $('btn1500').onclick=function(){zamelduj(15,'h15')};
   $('btnCtrl').onclick=function(){if(last&&last.ctrlH)zamelduj(last.ctrlH,'hCtrl')};
   $('btnRozlicz').onclick=rozliczDzien;$('btnPodsum').onclick=podsumujDzien;$('btnKary').onclick=nalozKary;if($('karaSel'))$('karaSel').onchange=syncKaraSel;if($('karaPkt'))$('karaPkt').oninput=updateSumaKar;
-  $('btnOdrob').onclick=zaliczOdrob;$('btnDz').onclick=zapiszDziennik;if($('btnExpDz'))$('btnExpDz').onclick=eksportDziennik;if($('btnArch'))$('btnArch').onclick=pobierzArchiwum;
+  $('btnOdrob').onclick=zaliczOdrob;if($('btnWeekAdd'))$('btnWeekAdd').onclick=weekAddPkt;$('btnDz').onclick=zapiszDziennik;if($('btnExpDz'))$('btnExpDz').onclick=eksportDziennik;if($('btnArch'))$('btnArch').onclick=pobierzArchiwum;
   document.addEventListener('change',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('kara'))updateSumaKar()});
 }
 function init(){
@@ -1049,10 +1080,10 @@ function init(){
     odrobToday=load('r_odD','');odrobPkt=parseFloat(load('r_odP','0'))||0;odrobDone=loadJSON('r_odK',{});
     karnyLeft=parseInt(load('r_karnyL','0'),10)||0;blokada=false;kombNext=(load('r_kombN','')==='1');
     bind();setMode(tryb);pokazSezon();pobierzSerwer().then(function(){updateDayGuards();showStatus()}).catch(function(){updateDayGuards()});
-    checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();
+    checkWeek();showHist();updatePkt();updateAskInfo();updateOdrob();updateWeekAddUI();
     pokazOstatniStroj();updateZakoncz();checkZakoncz();checkSilence();checkStale();save('r_lastOpen',now());showStatus();updateDayGuards();showMeldunki();
     setInterval(function(){try{updateDayGuards()}catch(e){}},30000);
-    bootMsg('<span class="green">Gotowe v5.0.0</span>');
+    bootMsg('<span class="green">Gotowe v5.0.1</span>');
   }catch(e){bootMsg('<span class="red">Blad: '+(e&&e.message?e.message:e)+'</span>')}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
